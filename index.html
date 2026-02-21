@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drishyamitra Ai — Intelligent Photo Management</title>
+    <meta name="description"
+        content="AI-powered photo management system with automatic tagging, semantic search, and smart organization using GPT-4o Vision and CLIP embeddings." />
+    <meta name="keywords"
+        content="AI photo management, image recognition, smart gallery, automatic tagging, semantic search" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-canvas" id="bgCanvas">
+        <canvas id="neuralCanvas"></canvas>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="url(#logoGrad)" stroke-width="2" fill="none" />
+                    <circle cx="14" cy="14" r="4" fill="url(#logoGrad)" />
+                    <circle cx="14" cy="7" r="1.5" fill="url(#logoGrad)" opacity="0.7" />
+                    <circle cx="20" cy="11" r="1.5" fill="url(#logoGrad)" opacity="0.7" />
+                    <circle cx="20" cy="17" r="1.5" fill="url(#logoGrad)" opacity="0.7" />
+                    <circle cx="14" cy="21" r="1.5" fill="url(#logoGrad)" opacity="0.7" />
+                    <circle cx="8" cy="17" r="1.5" fill="url(#logoGrad)" opacity="0.7" />
+                    <circle cx="8" cy="11" r="1.5" fill="url(#logoGrad)" opacity="0.7" />
+                    <defs>
+                        <linearGradient id="logoGrad" x1="2" y1="2" x2="26" y2="26">
+                            <stop offset="0%" stop-color="#a855f7" />
+                            <stop offset="100%" stop-color="#06b6d4" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <span class="logo-text">Drishyamitra<span class="logo-ai">AI</span></span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-view="gallery" onclick="switchView('gallery', this)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                </svg>
+                <span>Gallery</span>
+            </button>
+            <button class="nav-item" data-view="upload" onclick="switchView('upload', this)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Upload</span>
+            </button>
+            <button class="nav-item" data-view="search" onclick="switchView('search', this)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span>AI Search</span>
+            </button>
+            <button class="nav-item" data-view="albums" onclick="switchView('albums', this)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+                </svg>
+                <span>Albums</span>
+            </button>
+            <button class="nav-item" data-view="analytics" onclick="switchView('analytics', this)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+                <span>Analytics</span>
+            </button>
+            <button class="nav-item" data-view="similar" onclick="switchView('similar', this)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon
+                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                <span>Similar</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="storage-bar">
+                <div class="storage-info">
+                    <span>Storage</span>
+                    <span class="storage-pct">68%</span>
+                </div>
+                <div class="storage-track">
+                    <div class="storage-fill" style="width: 68%"></div>
+                </div>
+                <small>13.6 GB of 20 GB used</small>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">A</div>
+                <div class="user-info">
+                    <span class="user-name">Admin User</span>
+                    <span class="user-plan">Pro Plan</span>
+                </div>
+                <button class="settings-btn" onclick="openSettings()" title="Settings">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+        <!-- Top Header -->
+        <header class="top-header">
+            <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+            </button>
+            <div class="search-bar" id="globalSearch">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search by description, tags, or semantic meaning..."
+                    autocomplete="off" />
+                <div class="ai-badge">
+                    <span class="ai-dot"></span>AI
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="switchView('upload', document.querySelector('[data-view=upload]'))"
+                    title="Upload photos">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                </button>
+                <button class="header-btn notification-btn" title="Notifications">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 01-3.46 0" />
+                    </svg>
+                    <span class="notif-dot"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- View: Gallery -->
+        <section class="view active" id="view-gallery">
+            <div class="view-header">
+                <div>
+                    <h1 class="view-title">My Gallery</h1>
+                    <p class="view-subtitle">AI-analyzed collection • <span id="photoCount">0</span> photos</p>
+                </div>
+                <div class="view-controls">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" onclick="filterPhotos('all', this)">All</button>
+                        <button class="filter-tab" onclick="filterPhotos('nature', this)">🌿 Nature</button>
+                        <button class="filter-tab" onclick="filterPhotos('people', this)">👤 People</button>
+                        <button class="filter-tab" onclick="filterPhotos('city', this)">🏙️ City</button>
+                        <button class="filter-tab" onclick="filterPhotos('animals', this)">🐾 Animals</button>
+                        <button class="filter-tab" onclick="filterPhotos('food', this)">🍜 Food</button>
+                    </div>
+                    <div class="layout-toggles">
+                        <button class="layout-btn active" id="gridLayout" onclick="setLayout('grid', this)"
+                            title="Grid view">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7" />
+                                <rect x="14" y="3" width="7" height="7" />
+                                <rect x="3" y="14" width="7" height="7" />
+                                <rect x="14" y="14" width="7" height="7" />
+                            </svg>
+                        </button>
+                        <button class="layout-btn" id="listLayout" onclick="setLayout('list', this)" title="List view">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="8" y1="6" x2="21" y2="6" />
+                                <line x1="8" y1="12" x2="21" y2="12" />
+                                <line x1="8" y1="18" x2="21" y2="18" />
+                                <line x1="3" y1="6" x2="3.01" y2="6" />
+                                <line x1="3" y1="12" x2="3.01" y2="12" />
+                                <line x1="3" y1="18" x2="3.01" y2="18" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="photo-grid" id="photoGrid"></div>
+        </section>
+
+        <!-- View: Upload -->
+        <section class="view" id="view-upload">
+            <div class="view-header">
+                <div>
+                    <h1 class="view-title">Upload Photos</h1>
+                    <p class="view-subtitle">AI will automatically analyze and tag your photos</p>
+                </div>
+            </div>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-dropzone" id="dropzone" ondragover="handleDragOver(event)"
+                    ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                    <div class="upload-icon-wrap">
+                        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="url(#uploadGrad)"
+                            stroke-width="1.5">
+                            <defs>
+                                <linearGradient id="uploadGrad" x1="0" y1="0" x2="24" y2="24">
+                                    <stop offset="0%" stop-color="#a855f7" />
+                                    <stop offset="100%" stop-color="#06b6d4" />
+                                </linearGradient>
+                            </defs>
+                            <polyline points="16 16 12 12 8 16" />
+                            <line x1="12" y1="12" x2="12" y2="21" />
+                            <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" />
+                        </svg>
+                        <div class="upload-pulse"></div>
+                    </div>
+                    <h2>Drag & Drop Photos Here</h2>
+                    <p>or</p>
+                    <label class="upload-btn" for="fileInput">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        Browse Files
+                    </label>
+                    <input type="file" id="fileInput" accept="image/*" multiple hidden
+                        onchange="handleFileSelect(event)" />
+                    <p class="upload-hint">Supports JPG, PNG, WEBP, HEIC, GIF • Max 50MB per file</p>
+                </div>
+
+                <div class="upload-preview-area" id="uploadPreviewArea"></div>
+
+                <div class="ai-pipeline-card" id="aiPipelineCard" style="display:none">
+                    <h3 class="pipeline-title">
+                        <span class="ai-pulse"></span>
+                        AI Processing Pipeline
+                    </h3>
+                    <div class="pipeline-steps">
+                        <div class="pipeline-step" id="step-storage">
+                            <div class="step-icon">☁️</div>
+                            <div class="step-info">
+                                <span class="step-name">Uploading to S3</span>
+                                <div class="step-bar">
+                                    <div class="step-progress" id="prog-storage"></div>
+                                </div>
+                            </div>
+                            <div class="step-status" id="status-storage">⏳</div>
+                        </div>
+                        <div class="pipeline-step" id="step-gpt">
+                            <div class="step-icon">🧠</div>
+                            <div class="step-info">
+                                <span class="step-name">GPT-4o Vision — Generating description</span>
+                                <div class="step-bar">
+                                    <div class="step-progress" id="prog-gpt"></div>
+                                </div>
+                            </div>
+                            <div class="step-status" id="status-gpt">⏳</div>
+                        </div>
+                        <div class="pipeline-step" id="step-labels">
+                            <div class="step-icon">🏷️</div>
+                            <div class="step-info">
+                                <span class="step-name">Google Vision — Detecting labels & objects</span>
+                                <div class="step-bar">
+                                    <div class="step-progress" id="prog-labels"></div>
+                                </div>
+                            </div>
+                            <div class="step-status" id="status-labels">⏳</div>
+                        </div>
+                        <div class="pipeline-step" id="step-clip">
+                            <div class="step-icon">🔗</div>
+                            <div class="step-info">
+                                <span class="step-name">CLIP — Creating vector embeddings</span>
+                                <div class="step-bar">
+                                    <div class="step-progress" id="prog-clip"></div>
+                                </div>
+                            </div>
+                            <div class="step-status" id="status-clip">⏳</div>
+                        </div>
+                        <div class="pipeline-step" id="step-db">
+                            <div class="step-icon">🗄️</div>
+                            <div class="step-info">
+                                <span class="step-name">Saving to PostgreSQL + pgvector</span>
+                                <div class="step-bar">
+                                    <div class="step-progress" id="prog-db"></div>
+                                </div>
+                            </div>
+                            <div class="step-status" id="status-db">⏳</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: AI Search -->
+        <section class="view" id="view-search">
+            <div class="view-header">
+                <div>
+                    <h1 class="view-title">AI Semantic Search</h1>
+                    <p class="view-subtitle">Search using natural language — powered by CLIP & Elasticsearch</p>
+                </div>
+            </div>
+            <div class="search-hero">
+                <div class="search-hero-input">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" id="semanticSearch"
+                        placeholder="e.g. 'sunset at the beach', 'person wearing red dress', 'cats playing'..." />
+                    <button class="search-exec-btn" onclick="performSemanticSearch()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <polyline points="19 12 12 19 5 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="search-suggestions">
+                    <span class="suggestion-label">Try:</span>
+                    <button class="suggestion-chip" onclick="setSearch('golden hour landscape')">golden hour
+                        landscape</button>
+                    <button class="suggestion-chip" onclick="setSearch('dog playing outdoors')">dog playing
+                        outdoors</button>
+                    <button class="suggestion-chip" onclick="setSearch('city at night')">city at night</button>
+                    <button class="suggestion-chip" onclick="setSearch('food photography')">food photography</button>
+                    <button class="suggestion-chip" onclick="setSearch('portrait close up')">portrait close up</button>
+                </div>
+            </div>
+            <div class="search-filters">
+                <div class="filter-group">
+                    <label>Date Range</label>
+                    <select class="filter-select" id="dateFilter">
+                        <option value="all">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Category</label>
+                    <select class="filter-select" id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="nature">Nature</option>
+                        <option value="people">People</option>
+                        <option value="animals">Animals</option>
+                        <option value="city">City</option>
+                        <option value="food">Food</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Similarity</label>
+                    <select class="filter-select" id="similarityFilter">
+                        <option value="0.7">High (>70%)</option>
+                        <option value="0.5">Medium (>50%)</option>
+                        <option value="0.3">Low (>30%)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="photo-grid" id="searchResultsGrid">
+                <div class="search-empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <h3>Describe what you're looking for</h3>
+                    <p>Our AI will find matching photos using semantic understanding</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Albums -->
+        <section class="view" id="view-albums">
+            <div class="view-header">
+                <div>
+                    <h1 class="view-title">AI-Curated Albums</h1>
+                    <p class="view-subtitle">Automatically organized by AI scene detection</p>
+                </div>
+                <button class="create-album-btn" onclick="createAlbum()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    New Album
+                </button>
+            </div>
+            <div class="albums-grid" id="albumsGrid"></div>
+        </section>
+
+        <!-- View: Analytics -->
+        <section class="view" id="view-analytics">
+            <div class="view-header">
+                <div>
+                    <h1 class="view-title">AI Analytics</h1>
+                    <p class="view-subtitle">Insights about your photo collection</p>
+                </div>
+            </div>
+            <div class="analytics-grid">
+                <div class="analytics-card stat-card">
+                    <div class="stat-icon">📸</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Total Photos</div>
+                    </div>
+                    <div class="stat-trend positive">↑ 12%</div>
+                </div>
+                <div class="analytics-card stat-card">
+                    <div class="stat-icon">🧠</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statAnalyzed">0</div>
+                        <div class="stat-label">AI Analyzed</div>
+                    </div>
+                    <div class="stat-trend positive">↑ 8%</div>
+                </div>
+                <div class="analytics-card stat-card">
+                    <div class="stat-icon">🏷️</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statTags">0</div>
+                        <div class="stat-label">Total Tags</div>
+                    </div>
+                    <div class="stat-trend positive">↑ 24%</div>
+                </div>
+                <div class="analytics-card stat-card">
+                    <div class="stat-icon">📁</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statAlbums">0</div>
+                        <div class="stat-label">Albums</div>
+                    </div>
+                    <div class="stat-trend neutral">→ 0%</div>
+                </div>
+            </div>
+
+            <div class="analytics-row">
+                <div class="analytics-card chart-card">
+                    <h3>Top Categories</h3>
+                    <div class="category-bars" id="categoryBars"></div>
+                </div>
+                <div class="analytics-card chart-card">
+                    <h3>Top AI Tags</h3>
+                    <div class="tag-cloud" id="tagCloud"></div>
+                </div>
+                <div class="analytics-card chart-card">
+                    <h3>AI Models Used</h3>
+                    <div class="model-stats" id="modelStats">
+                        <div class="model-item">
+                            <div class="model-icon">🧠</div>
+                            <div class="model-info">
+                                <span>GPT-4o Vision</span>
+                                <div class="model-bar">
+                                    <div class="model-fill" style="width:92%"></div>
+                                </div>
+                            </div>
+                            <span class="model-pct">92%</span>
+                        </div>
+                        <div class="model-item">
+                            <div class="model-icon">👁️</div>
+                            <div class="model-info">
+                                <span>Google Vision</span>
+                                <div class="model-bar">
+                                    <div class="model-fill" style="width:88%"></div>
+                                </div>
+                            </div>
+                            <span class="model-pct">88%</span>
+                        </div>
+                        <div class="model-item">
+                            <div class="model-icon">🔗</div>
+                            <div class="model-info">
+                                <span>CLIP Embeddings</span>
+                                <div class="model-bar">
+                                    <div class="model-fill" style="width:100%"></div>
+                                </div>
+                            </div>
+                            <span class="model-pct">100%</span>
+                        </div>
+                        <div class="model-item">
+                            <div class="model-icon">📝</div>
+                            <div class="model-info">
+                                <span>BLIP-2 Captions</span>
+                                <div class="model-bar">
+                                    <div class="model-fill" style="width:76%"></div>
+                                </div>
+                            </div>
+                            <span class="model-pct">76%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Similar Photos -->
+        <section class="view" id="view-similar">
+            <div class="view-header">
+                <div>
+                    <h1 class="view-title">Similar Photos</h1>
+                    <p class="view-subtitle">Find visually similar images using CLIP vector embeddings + pgvector</p>
+                </div>
+            </div>
+            <div class="similar-layout">
+                <div class="similar-source">
+                    <h3>Select Source Photo</h3>
+                    <p>Choose a photo to find visually similar matches</p>
+                    <div class="similar-source-grid" id="similarSourceGrid"></div>
+                </div>
+                <div class="similar-results" id="similarResults">
+                    <div class="search-empty-state">
+                        <div class="empty-icon">✨</div>
+                        <h3>Select a photo to find similar images</h3>
+                        <p>CLIP embeddings + pgvector will find the most similar photos in your collection</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Photo Detail Modal -->
+    <div class="modal-overlay" id="photoModal" onclick="closePhotoModal(event)">
+        <div class="photo-modal" id="photoModalContent">
+            <button class="modal-close" onclick="closeModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+            <div class="modal-image-wrap">
+                <img id="modalImage" src="" alt="" />
+                <div class="modal-nav">
+                    <button class="modal-nav-btn" onclick="navigateModal(-1)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                    </button>
+                    <button class="modal-nav-btn" onclick="navigateModal(1)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-sidebar">
+                <div class="modal-section">
+                    <h3 class="modal-section-title">
+                        <span class="ai-badge-sm">AI</span>
+                        Description
+                    </h3>
+                    <p class="modal-description" id="modalDescription">Loading AI description...</p>
+                </div>
+                <div class="modal-section">
+                    <h3 class="modal-section-title">
+                        <span class="ai-badge-sm">AI</span>
+                        Tags & Labels
+                    </h3>
+                    <div class="modal-tags" id="modalTags"></div>
+                </div>
+                <div class="modal-section">
+                    <h3 class="modal-section-title">📊 Metadata</h3>
+                    <div class="modal-meta" id="modalMeta"></div>
+                </div>
+                <div class="modal-section">
+                    <h3 class="modal-section-title">🔗 Similar Photos</h3>
+                    <div class="modal-similar" id="modalSimilar"></div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-action-btn primary" onclick="downloadPhoto()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Download
+                    </button>
+                    <button class="modal-action-btn" onclick="sharePhoto()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="18" cy="5" r="3" />
+                            <circle cx="6" cy="12" r="3" />
+                            <circle cx="18" cy="19" r="3" />
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                        </svg>
+                        Share
+                    </button>
+                    <button class="modal-action-btn danger" onclick="deletePhoto()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+                        </svg>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Processing Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay settings-overlay" id="settingsModal" onclick="closeSettingsModal(event)">
+        <div class="settings-modal">
+            <div class="settings-header">
+                <h2>Settings & API Configuration</h2>
+                <button class="modal-close"
+                    onclick="document.getElementById('settingsModal').classList.remove('active')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <div class="settings-body">
+                <div class="settings-section">
+                    <h3>AI Models</h3>
+                    <div class="setting-row">
+                        <label>OpenAI API Key</label>
+                        <input type="password" class="setting-input" placeholder="sk-..." id="openaiKey" />
+                    </div>
+                    <div class="setting-row">
+                        <label>Google Vision API Key</label>
+                        <input type="password" class="setting-input" placeholder="AIza..." id="googleKey" />
+                    </div>
+                    <div class="setting-row">
+                        <label>Default AI Model</label>
+                        <select class="filter-select" id="defaultModel">
+                            <option>GPT-4o Vision</option>
+                            <option>BLIP-2 (Open Source)</option>
+                            <option>LLaVA (Local)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Storage</h3>
+                    <div class="setting-row">
+                        <label>Storage Provider</label>
+                        <select class="filter-select" id="storageProvider">
+                            <option>Amazon S3</option>
+                            <option>Cloudflare R2</option>
+                            <option>Cloudinary</option>
+                            <option>Local Storage</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Backend URL</label>
+                        <input type="text" class="setting-input" placeholder="http://localhost:8000" id="backendUrl"
+                            value="http://localhost:8000" />
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Search</h3>
+                    <div class="setting-row">
+                        <label>Vector Similarity Threshold</label>
+                        <input type="range" min="0.1" max="1" step="0.05" value="0.7" class="range-input"
+                            id="similarityThreshold" />
+                        <span id="thresholdVal">0.70</span>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-footer">
+                <button class="modal-action-btn primary" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js" defer></script>
+</body>
+
+</html>
